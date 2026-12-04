@@ -32,3 +32,17 @@ stages:
             step: Command
             with:
               run: bash .yunxiao/deploy.sh
+        plugins:
+          - name: 发布成功通知个人飞书
+            plugin: FeishuPlugin
+            triggerState:
+              - success
+            with:
+              webhook: ${FEISHU_SUCCESS_WEBHOOK}
+              secret: ${FEISHU_SUCCESS_SECRET}
+              noticeContent:
+                - pipelineName
+                - operator
+                - triggerInfo
+                - status
+              customContent: Shortflix 生产发布成功，健康检查已通过。

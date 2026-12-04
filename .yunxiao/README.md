@@ -28,3 +28,9 @@
 仓库 Settings → Webhooks 中配置云效流水线源回调，事件仅选择 push，使用 JSON、HTTPS 和签名密钥，保持 SSL 校验开启。回调地址与密钥不提交到代码库。发布失败可以在云效页面重新运行。
 
 旧的 GitHub 部署保留在 `deploy-legacy.yml`，仅支持手工触发，不响应 push。
+
+## 发布成功通知个人飞书
+
+发布任务（包含 ECS 发布和健康检查）成功后，由云效 `FeishuPlugin` 通过个人飞书机器人 webhook 推送通知；失败或取消不发送成功消息。通知包含项目、触发信息、执行人、结果及流水线链接。
+
+通知发送到个人飞书「Shortflix 发布通知」群的「云效发布通知」机器人，已启用签名校验。接收地址和签名密钥分别由 `Shortflix 生产发布` 私密变量组中的 `FEISHU_SUCCESS_WEBHOOK`、`FEISHU_SUCCESS_SECRET` 提供，不在仓库中保存实际值。

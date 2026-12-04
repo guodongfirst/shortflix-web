@@ -1,0 +1,33 @@
+# 阿里云云效 Flow；部署凭据由“Shortflix 生产发布”变量组提供。
+sources:
+  repo:
+    type: github
+    name: shortflix-web
+    endpoint: https://github.com/guodongfirst/shortflix-web.git
+    branch: master
+    branchesFilter: ^master$
+    triggerEvents:
+      - push
+    certificate:
+      type: serviceConnection
+      serviceConnection: ynec9ikcaw4i1y59
+stages:
+  release:
+    name: 测试、构建和生产发布
+    jobs:
+      release_job:
+        name: shortflix-web 自动发布
+        runsOn:
+          group: public/cn-beijing
+          container: build-steps-public-registry.cn-beijing.cr.aliyuncs.com/build-steps/alinux3:latest
+        steps:
+          build:
+            name: 测试、构建和校验发布包
+            step: Command
+            with:
+              run: bash .yunxiao/build.sh
+          deploy:
+            name: 发布到 ECS 并检查健康状态
+            step: Command
+            with:
+              run: bash .yunxiao/deploy.sh

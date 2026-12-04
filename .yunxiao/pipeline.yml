@@ -6,6 +6,7 @@ sources:
     endpoint: https://github.com/guodongfirst/shortflix-web.git
     branch: master
     branchesFilter: ^master$
+    triggerSecret: ${GITHUB_WEBHOOK_SECRET}
     triggerEvents:
       - push
     certificate:

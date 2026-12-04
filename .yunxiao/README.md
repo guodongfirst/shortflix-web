@@ -6,6 +6,8 @@
 - 构建入口：`bash .yunxiao/build.sh`；发布入口：`bash .yunxiao/deploy.sh`。
 - 发布保留 SHA256 清单、以提交 SHA 标识的发布目录、服务器部署锁及失败回滚。后端保留结构迁移和业务 SQL 的幂等执行检查。
 
+构建使用云效中国香港默认集群（`public/cn-hongkong`），以稳定连接 GitHub 和公共依赖仓库。
+
 ## 云效配置
 
 `pipeline.yml` 保存已配置的 YAML 副本。修改流水线结构时，需要同步修改云效“流程配置”及该文件；普通业务代码 push 自动使用对应提交，不需要改流水线。

@@ -19,7 +19,7 @@ stages:
       release_job:
         name: shortflix-web 自动发布
         runsOn:
-          group: public/cn-beijing
+          group: public/cn-hongkong
           container: build-steps-public-registry.cn-beijing.cr.aliyuncs.com/build-steps/alinux3:latest
         steps:
           build:

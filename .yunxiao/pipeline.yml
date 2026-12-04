@@ -12,6 +12,9 @@ sources:
     certificate:
       type: serviceConnection
       serviceConnection: ynec9ikcaw4i1y59
+variables:
+  - key: SHORTFLIX_COMMIT_AUTHOR
+    value: 未获取到提交人
 stages:
   release:
     name: 测试、构建和生产发布
@@ -22,6 +25,20 @@ stages:
           group: public/cn-hongkong
           container: build-steps-public-registry.cn-beijing.cr.aliyuncs.com/build-steps/alinux3:latest
         steps:
+          commit_author:
+            name: 读取本次提交人
+            step: Command
+            with:
+              run: |
+                commit_author="$(git log -1 --format=%an | tr '\r\n' '  ')"
+                printf 'SHORTFLIX_COMMIT_AUTHOR_RAW=%s\n' "$commit_author" >> "$FLOW_ENV"
+          notify_author:
+            name: 设置通知提交人
+            step: BatchSetVariables
+            with:
+              variables:
+                - key: SHORTFLIX_COMMIT_AUTHOR
+                  value: ${SHORTFLIX_COMMIT_AUTHOR_RAW}
           build:
             name: 测试、构建和校验发布包
             step: Command
@@ -40,9 +57,20 @@ stages:
             with:
               webhook: ${FEISHU_SUCCESS_WEBHOOK}
               secret: ${FEISHU_SUCCESS_SECRET}
+              noticeContent: []
+              customContent: |
+                流水线: ${PIPELINE_NAME}
+                执行人: ${SHORTFLIX_COMMIT_AUTHOR}
+                运行状态: ✅运行成功
+          - name: 发布失败通知个人飞书
+            plugin: FeishuPlugin
+            triggerState:
+              - fail
+            with:
+              webhook: ${FEISHU_SUCCESS_WEBHOOK}
+              secret: ${FEISHU_SUCCESS_SECRET}
               noticeContent:
                 - pipelineName
-                - operator
-                - triggerInfo
-                - status
-              customContent: Shortflix 生产发布成功，健康检查已通过。
+              customContent: |
+                执行人: ${SHORTFLIX_COMMIT_AUTHOR}
+                运行状态: ❌运行失败
